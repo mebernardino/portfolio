@@ -164,6 +164,47 @@ const rect = (x, y, size, r) => `<rect x="${x}" y="${y}" width="${size}" height=
 $('bits').innerHTML = Array.from({ length: 256 }, (_, i) =>
   (Math.abs(Math.sin(i * 127.1 + 4) * 43758.5) % 1) < 0.3 ? rect((i % 16) * 7.5, (i >> 4) * 7.5, 6, 1) : '').join('');
 
+/* ---------- Scroll effects ---------- */
+
+const bar = $('progress');
+let ticking = false;
+function showProgress() {
+  const room = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${room > 0 ? Math.min(scrollY / room, 1) : 0})`;
+  ticking = false;
+}
+addEventListener('scroll', () => {
+  if (!ticking) { ticking = true; requestAnimationFrame(showProgress); }
+}, { passive: true });
+addEventListener('resize', showProgress);
+showProgress();
+
+if (!still && 'IntersectionObserver' in window) {
+  const groups = [
+    'section h2',
+    '#about p',
+    '#projects .project',
+    '.columns > div',
+  ];
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in');
+      seen.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+
+  for (const selector of groups) {
+    document.querySelectorAll(selector).forEach((el) => {
+      // Stagger siblings, so a section's items arrive one after another.
+      const siblings = [...el.parentElement.children].filter((child) => child.matches(selector));
+      el.style.setProperty('--i', selector === '#projects .project' ? 0 : siblings.indexOf(el));
+      el.classList.add('reveal');
+      seen.observe(el);
+    });
+  }
+}
+
 /* ---------- Theme and contact ---------- */
 
 const root = document.documentElement;
