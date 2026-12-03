@@ -78,19 +78,13 @@ nav a { text-decoration: none; padding: .5rem 0; }
 .project + .project { margin-top: 3rem; }
 .project p { margin-top: .5rem; }
 .project .tech { color: var(--soft); font-size: .9375rem; margin-bottom: .5rem; }
-.paper { aspect-ratio: 1; width: 100%; background: var(--paper); border: 0; border-radius: 4px; padding: 1rem; transform: rotate(-2.5deg); transition: transform .2s; }
-.project:nth-of-type(even) .paper { transform: rotate(2deg); }
-.project:hover .paper { transform: none; }
-.art { display: block; width: 100%; height: 100%; }
-.art rect { fill: var(--ink); }
-.cells rect { opacity: .16; }
-.pen { fill: none; stroke: var(--trace); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.dot { fill: var(--trace); }
 .project .kicker { margin: 0 0 .25rem; color: var(--pen); font-size: .875rem; font-weight: 500; }
 .project .note-private { color: var(--soft); font-size: .9375rem; }
 .logo { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 1px 2px rgb(19 41 75 / .12), 0 6px 18px rgb(19 41 75 / .12); transform: rotate(-2.5deg); transition: transform .2s; }
 .project:nth-of-type(even) .logo { transform: rotate(2deg); }
 .project:hover .logo { transform: none; }
+.bits #bits rect { fill: #e6eefb; }
+.bits #bits rect:nth-child(5n) { fill: #ff6a3d; }
 
 /* Skills and timeline */
 .rows > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2rem; padding: .9rem 0; border-top: 1px solid var(--rule); }
@@ -107,7 +101,7 @@ nav a { text-decoration: none; padding: .5rem 0; }
   .board { width: min(100%, 18rem); }
   .status { min-height: 1.6em; }
   .project { grid-template-columns: 1fr; gap: 1.25rem; }
-  .paper, .logo { width: 9rem; }
+  .logo { width: 9rem; }
   .rows > div { grid-template-columns: 1fr; gap: .1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
