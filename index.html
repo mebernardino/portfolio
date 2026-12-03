@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt Bernardino</title>
+<meta name="description" content="Matt Bernardino studies computer science at the University of Illinois. Projects, skills, and a word game you can play.">
+<meta property="og:title" content="Matt Bernardino">
+<meta property="og:description" content="Computer science at Illinois. Projects, skills, and a word game you can play.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Set the theme before the first paint so the page doesn't flash.
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  document.documentElement.dataset.theme =
+    saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+
+<main>
+  <header class="intro">
+    <div class="topline">
+      <nav aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button id="theme" class="textbtn" type="button">Lights off</button>
+    </div>
+    <h1>Matt Bernardino</h1>
+    <p class="lede">I study computer science at the University of Illinois. I also taught my laptop to play Word Hunt. <span class="aside">Try to beat it.</span></p>
+  </header>
+
+  <section class="game" aria-label="Word game">
+    <div id="board" class="board" tabindex="0" role="application"
+         aria-label="Four by four letter board. Type a word and press Enter to play it."
+         aria-describedby="status">
+      <div id="tiles" class="tiles" aria-hidden="true"></div>
+      <svg class="trace" viewBox="0 0 4 4" aria-hidden="true"><polyline id="line" points=""/></svg>
+    </div>
+    <div class="panel">
+      <dl class="scores">
+        <div><dt>You</dt><dd id="you">0</dd></div>
+        <div><dt>My bot</dt><dd id="bot">0</dd></div>
+      </dl>
+      <p id="status" class="status" role="status">Drag across touching letters to spell a word.</p>
+      <button id="play" class="btn" type="button">Let my bot play</button>
+      <p class="hand">yes, my name is in there</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>About</h2>
+    <p>In 2024, I built a password generator for Stanford's Code in Place. A year later, I was at a UChicago summer internship, turning molecules into rows of ones and zeros so a model could learn from them.</p>
+    <p>Now I'm at Illinois, studying computer science. My word game bot reads the board, finds the words, and drags the mouse on its own. It still gets words rejected. It writes each one down and doesn't try it again.</p>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <article class="project">
+      <img class="logo" src="images/admit-one.png" width="160" height="160" alt="Admit One app icon: a pink concert ticket with a music note">
+      <div>
+        <p class="kicker">CS 124 independent project, Fall 2026</p>
+        <h3>Admit One</h3>
+        <p>An iPhone app that finds upcoming concerts by the artists you actually listen to. It reads your Spotify listening, matches it against every nearby Ticketmaster show, and ranks the results by how much you play each artist, filtered by distance, dates and budget.</p>
+        <p class="tech">Swift, SwiftUI, Spotify Web API, Ticketmaster API, setlist.fm API</p>
+        <a href="https://github.com/mebernardino/admit-one">Admit One on GitHub</a>
+      </div>
+    </article>
+
+    <article class="project">
+      <svg class="logo budgy" viewBox="0 0 32 32" role="img" aria-label="Budgy logo: a budgie on a wire">
+        <rect width="32" height="32" fill="#f7f1e3"/>
+        <g transform="translate(5 5) scale(.69)">
+          <line x1="2" y1="26" x2="30" y2="26" stroke="#221e1b" stroke-width="2"/>
+          <polygon points="21,12 31,5 24,17" fill="#c2502f"/>
+          <circle cx="18" cy="18" r="8" fill="#c2502f"/>
+          <circle cx="10" cy="12" r="5" fill="#c2502f"/>
+          <polygon points="2,13 8,10 8,15" fill="#e0a43b"/>
+        </g>
+      </svg>
+      <div>
+        <p class="kicker">CS 124H group project, Fall 2026</p>
+        <h3>Budgy</h3>
+        <p>A trip planner that takes a group's budget and builds a full US trip that stays under it. On a team of six, I built the recommendations: place search, a quiz everyone in the group takes so suggestions fit the whole group, and real prices for hotels, food and attractions instead of guesses.</p>
+        <p class="tech">React, TypeScript, Vite, Firebase, Google Places, OpenTripMap</p>
+        <p class="note-private">The code lives in a private course repository.</p>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="paper" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="art" id="bits"></svg>
+      </div>
+      <div>
+        <p class="kicker">UChicago Summer STEM Lab, 2025</p>
+        <h3>Molecule Fingerprints</h3>
+        <p>Turns the text description of a molecule into a list of ones and zeros, then fits regression models to predict how immune markers respond to it.</p>
+        <p class="tech">Python, RDKit, scikit-learn, NumPy, pandas</p>
+        <a href="https://github.com/mebernardino/rdkit-fingerprint-pipeline">Molecule Fingerprints on GitHub</a>
+      </div>
+    </article>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <dl class="rows">
+      <div><dt>Languages</dt><dd>Python, Swift, TypeScript, JavaScript, Java, HTML, CSS</dd></div>
+      <div><dt>Data</dt><dd>NumPy, pandas, scikit-learn, Matplotlib, RDKit</dd></div>
+      <div><dt>Apps and web</dt><dd>SwiftUI, React, Vite, Firebase, Flask</dd></div>
+      <div><dt>Tools</dt><dd>Git, GitHub, Xcode, Jupyter</dd></div>
+    </dl>
+  </section>
+
+  <section id="path">
+    <h2>Where I've been</h2>
+    <dl class="rows">
+      <div><dt>2026 to now</dt><dd><strong>University of Illinois</strong><br>Computer science</dd></div>
+      <div><dt>2025</dt><dd><strong>UChicago Summer STEM Lab</strong><br>Intern</dd></div>
+      <div><dt>2024</dt><dd><strong>Stanford Code in Place</strong><br>Student</dd></div>
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2>Say hi</h2>
+    <p>Email is the best way to reach me.</p>
+    <p class="email"><a href="mailto:mebernardino2008@gmail.com">mebernardino2008@gmail.com</a></p>
+    <p class="links">
+      <button id="copy" class="textbtn" type="button">Copy email</button>
+      <a href="https://github.com/mebernardino">GitHub</a>
+    </p>
+  </section>
+</main>
+
+<script src="words.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+const $ = (id) => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+/* ---------- Word game ---------- */
+
+const POINTS = { 3: 100, 4: 400, 5: 800, 6: 1400, 7: 1800 };
+const BOT_WORDS = ['CONSIDERATE', 'REASONED', 'SEASONED', 'STEAMERS', 'TREASONS', 'CONSIDER', 'ITERATED', 'CODE'];
+const START_TEXT = $('status').textContent;
+
+const board = $('board');
+const tiles = [...BOARD].map((letter) => {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.innerHTML = `<span>${letter}</span>`;
+  $('tiles').append(tile);
+  return tile;
+});
+
+const found = new Set();
+let path = [];
+let dragging = false;
+let last = null;
+let typed = '';
+let run = 0; // goes up whenever something new takes over the board, which stops older animations
+
+const touching = (a, b) =>
+  a !== b && Math.abs((a >> 2) - (b >> 2)) <= 1 && Math.abs((a & 3) - (b & 3)) <= 1;
+const points = (word) => POINTS[word.length] || 2200;
+const spell = (p) => p.map((i) => BOARD[i]).join('');
+const say = (text) => { $('status').textContent = text; };
+
+function draw(p) {
+  path = p;
+  tiles.forEach((tile, i) => tile.classList.toggle('on', p.includes(i)));
+  $('line').setAttribute('points', p.map((i) => `${(i & 3) + 0.5},${(i >> 2) + 0.5}`).join(' '));
+}
+
+// Depth-first search for one way to trace a word, same idea as the Python bot.
+function trace(word, p = []) {
+  if (p.length === word.length) return p;
+  for (let i = 0; i < 16; i++) {
+    if (BOARD[i] !== word[p.length] || p.includes(i)) continue;
+    if (p.length && !touching(p[p.length - 1], i)) continue;
+    const full = trace(word, [...p, i]);
+    if (full) return full;
+  }
+  return null;
+}
+
+function submit(word) {
+  if (word.length < 3) say(START_TEXT);
+  else if (found.has(word)) say(`You already found ${word}.`);
+  else if (WORDS.has(word)) {
+    found.add(word);
+    $('you').textContent = Number($('you').textContent) + points(word);
+    say(word === 'MATT' ? "MATT. That's me, hi! 400 points." : `${word}, ${points(word)} points.`);
+  } else say(`${word} isn't on the list.`);
+}
+
+function takeOver() {
+  run++;
+  typed = '';
+  $('play').textContent = 'Let my bot play';
+  draw([]);
+}
+
+function visit(x, y) {
+  const col = Math.floor(x), row = Math.floor(y);
+  if (col < 0 || col > 3 || row < 0 || row > 3) return;
+  // Only count the middle of a tile, so diagonal drags don't clip its neighbors.
+  if (Math.hypot(x - col - 0.5, y - row - 0.5) > 0.42) return;
+  const i = row * 4 + col;
+  if (i === path[path.length - 2]) draw(path.slice(0, -1));
+  else if (!path.includes(i) && (!path.length || touching(path[path.length - 1], i))) draw([...path, i]);
+}
+
+function follow(event) {
+  const box = $('tiles').getBoundingClientRect();
+  const x = ((event.clientX - box.left) / box.width) * 4;
+  const y = ((event.clientY - box.top) / box.height) * 4;
+  const from = last || [x, y];
+  const steps = Math.ceil(Math.hypot(x - from[0], y - from[1]) / 0.1) || 1;
+  for (let s = 1; s <= steps; s++) {
+    visit(from[0] + ((x - from[0]) * s) / steps, from[1] + ((y - from[1]) * s) / steps);
+  }
+  last = [x, y];
+  if (path.length) say(spell(path));
+}
+
+board.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button) return;
+  takeOver();
+  dragging = true;
+  last = null;
+  board.setPointerCapture(event.pointerId);
+  follow(event);
+});
+board.addEventListener('pointermove', (event) => { if (dragging && event.isPrimary) follow(event); });
+board.addEventListener('pointerup', (event) => {
+  if (!dragging || !event.isPrimary) return;
+  dragging = false;
+  submit(spell(path));
+  draw([]);
+});
+board.addEventListener('pointercancel', () => { dragging = false; draw([]); });
+
+board.addEventListener('keydown', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  let next = typed;
+  if (/^[a-z]$/i.test(event.key)) next += event.key.toUpperCase();
+  else if (event.key === 'Backspace') next = next.slice(0, -1);
+  else if (event.key === 'Enter' && typed) {
+    const word = typed;
+    takeOver();
+    submit(word);
+    return;
+  } else return;
+  event.preventDefault();
+  const p = trace(next);
+  if (!p) return say(`${next} can't be traced here.`);
+  if (!typed) takeOver();
+  typed = next;
+  draw(p);
+  say(next || START_TEXT);
+});
+
+async function animate(word, id) {
+  const p = trace(word);
+  for (let n = still ? p.length : 1; n <= p.length; n++) {
+    if (id !== run) return false;
+    draw(p.slice(0, n));
+    await wait(still ? 600 : 85);
+  }
+  return id === run;
+}
+
+$('play').addEventListener('click', async () => {
+  const stopping = $('play').textContent === 'Stop the bot';
+  takeOver();
+  if (stopping) return say(START_TEXT);
+  const id = run;
+  let total = 0;
+  $('bot').textContent = 0;
+  $('play').textContent = 'Stop the bot';
+  for (const word of BOT_WORDS) {
+    if (!(await animate(word, id))) return;
+    total += points(word);
+    $('bot').textContent = total;
+    say(`${word}, ${points(word)} points.`);
+    await wait(350);
+    if (id !== run) return;
+  }
+  takeOver();
+  say(`${total.toLocaleString('en-US')} points. Your turn.`);
+});
+
+// Trace my name once when the page opens.
+wait(600).then(() => { if (run === 0) animate('MATT', 0); });
+
+/* ---------- Project pictures ---------- */
+
+const rect = (x, y, size, r) => `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${r}"/>`;
+$('bits').innerHTML = Array.from({ length: 256 }, (_, i) =>
+  (Math.abs(Math.sin(i * 127.1 + 4) * 43758.5) % 1) < 0.3 ? rect((i % 16) * 7.5, (i >> 4) * 7.5, 6, 1) : '').join('');
+
+/* ---------- Theme and contact ---------- */
+
+const root = document.documentElement;
+const labelTheme = () => { $('theme').textContent = root.dataset.theme === 'dark' ? 'Lights on' : 'Lights off'; };
+labelTheme();
+$('theme').addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+  labelTheme();
+});
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText('mebernardino2008@gmail.com');
+    $('copy').textContent = 'Copied';
+  } catch {
+    $('copy').textContent = "Couldn't copy";
+  }
+  await wait(1800);
+  $('copy').textContent = 'Copy email';
+});
