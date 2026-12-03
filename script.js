@@ -41,6 +41,13 @@ async function opening() {
 }
 const introDone = opening();
 
+// Keep the page from scrolling until the intro has played and everything (photos too) has loaded.
+const loaded = new Promise((done) => {
+  if (document.readyState === 'complete') done();
+  else addEventListener('load', done, { once: true });
+});
+Promise.all([introDone, loaded]).then(() => document.documentElement.classList.remove('locked'));
+
 /* ---------- Word game ---------- */
 
 const POINTS = { 3: 100, 4: 400, 5: 800, 6: 1400, 7: 1800 };
@@ -103,11 +110,15 @@ const comma = (n) => n.toLocaleString('en-US');
 
 /* The timer starts on your first word and locks the board when it runs out. */
 
-function showTime() {
-  const left = roundEnd ? Math.max(0, roundEnd - Date.now()) : ROUND_MS;
+function clockFace(left, warn) {
   const secs = Math.ceil(left / 1000);
   $('time').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  $('time').classList.toggle('low', roundEnd !== null && left <= 10000);
+  $('time').classList.toggle('low', warn && left <= 10000);
+}
+
+function showTime() {
+  const left = roundEnd ? Math.max(0, roundEnd - Date.now()) : ROUND_MS;
+  clockFace(left, roundEnd !== null);
   if (roundEnd && left === 0 && !roundOver) endRound();
 }
 showTime();
@@ -164,6 +175,7 @@ function takeOver() {
   typed = '';
   $('play').textContent = 'Let my bot play';
   draw([]);
+  showTime(); // puts your clock back if the bot was using it
 }
 
 // Returns false (and says why) when the round is over.
@@ -248,30 +260,61 @@ async function animate(word, id) {
   return id === run;
 }
 
-// The bot shows off with the board's longest words.
-const botWords = () => [...WORDS].sort((a, b) => b.length - a.length || Math.random() - 0.5).slice(0, 8);
+/* The bot plays a full 80-second round, sped up 8x so it's over in 10 seconds.
+   Like the real bot, it goes longest words first. Each word costs it a short drag
+   per letter plus a pause after the word, so it runs out of time before the list does. */
+const BOT_SPEED = 8;
+const BOT_LETTER_MS = 60; // round time per letter dragged
+const BOT_PAUSE_MS = 580; // round time after each word
 
-$('play').addEventListener('click', async () => {
+function botPlan() {
+  const words = [...WORDS].sort((a, b) => b.length - a.length || Math.random() - 0.5);
+  const plan = [];
+  let at = 0;
+  for (const word of words) {
+    const drag = word.length * BOT_LETTER_MS;
+    if (at + drag > ROUND_MS) break;
+    plan.push({ word, path: trace(word), start: at, drag });
+    at += drag + BOT_PAUSE_MS;
+  }
+  return plan;
+}
+
+$('play').addEventListener('click', () => {
   const stopping = $('play').textContent === 'Stop the bot';
   takeOver();
   if (stopping) return say(roundOver ? "Press New board to play again." : START_TEXT);
   const id = run;
-  const words = botWords();
+  const plan = botPlan();
+  const began = performance.now();
+  let scored = 0; // how many words have been counted so far
   let total = 0;
   $('bot').textContent = 0;
   $('play').textContent = 'Stop the bot';
-  for (const word of words) {
-    if (!(await animate(word, id))) return;
-    total += points(word);
-    $('bot').textContent = comma(total);
-    say(`${word}, ${points(word)} points.`);
-    await wait(300);
+
+  const frame = (now) => {
     if (id !== run) return;
-  }
-  takeOver();
-  const tally = `My bot got ${comma(total)} points from ${words.length} words.`;
-  if (!roundOver) say(`${tally} Your turn.`);
-  else say(`${tally} ${you > total ? 'You win!' : you === total ? "It's a tie." : 'My bot wins.'}`);
+    const t = Math.min(ROUND_MS, (now - began) * BOT_SPEED); // time on the bot's clock
+    clockFace(ROUND_MS - t, true);
+    while (scored < plan.length && plan[scored].start + plan[scored].drag <= t) {
+      const { word } = plan[scored++];
+      total += points(word);
+      $('bot').textContent = comma(total);
+      say(`${word}, ${points(word)} points.`);
+    }
+    // Show the word being dragged right now, or the last one during the pause after it.
+    const live = plan.findLast((step) => step.start <= t);
+    if (live) {
+      const shown = Math.min(live.path.length, Math.ceil(((t - live.start) / live.drag) * live.path.length));
+      draw(t < live.start + live.drag + BOT_PAUSE_MS / 2 ? live.path.slice(0, Math.max(1, shown)) : []);
+    }
+    if (t < ROUND_MS) return requestAnimationFrame(frame);
+    takeOver();
+    const tally = `In 1:20, my bot got ${comma(total)} points from ${plan.length} words.`;
+    if (!roundOver) say(`${tally} Your turn.`);
+    else say(`${tally} ${you > total ? 'You win!' : you === total ? "It's a tie." : 'My bot wins.'}`);
+  };
+  requestAnimationFrame(frame);
 });
 
 $('fresh').addEventListener('click', () => {
@@ -323,6 +366,7 @@ if (!still && 'IntersectionObserver' in window) {
   const groups = [
     'section h2',
     '#about p',
+    '.headshot',
     '#projects .project',
     '.columns > div',
   ];
