@@ -18,6 +18,8 @@
   try { saved = localStorage.getItem('theme'); } catch {}
   document.documentElement.dataset.theme =
     saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  // Play the opening sequence (name first, then the word board) unless motion is reduced.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('opening');
 </script>
 </head>
 <body>
@@ -35,8 +37,10 @@
       </nav>
       <button id="theme" class="textbtn" type="button">Lights off</button>
     </div>
-    <h1>Matt Bernardino</h1>
-    <p class="lede">I study computer science at the University of Illinois. I also taught my laptop to play Word Hunt. <span class="aside">Try to beat it.</span></p>
+    <div id="hero-text" class="hero-text">
+      <h1>Matt Bernardino</h1>
+      <p class="lede"><span id="lede-a">I study computer science at the University of Illinois.</span> <span class="lede-b">I also taught my laptop to play Word Hunt. <span class="aside">Try to beat it.</span></span></p>
+    </div>
   </header>
 
   <section class="game" aria-label="Word game">

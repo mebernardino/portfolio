@@ -2,6 +2,42 @@ const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
+/* ---------- Opening sequence (steps are described in style.css) ---------- */
+
+async function opening() {
+  const root = document.documentElement;
+  if (!root.classList.contains('opening')) return;
+  const end = () => root.classList.remove('opening', 'show', 'lift', 'rest', 'board-in');
+  if (scrollY > 40) return end(); // reloaded partway down the page
+
+  // Measure after the fonts load, so the centered text doesn't jump when they arrive.
+  await Promise.race([document.fonts.ready, wait(1000)]);
+  const hero = $('hero-text');
+  const range = document.createRange();
+  range.selectNodeContents(document.querySelector('h1'));
+  const boxes = [range.getBoundingClientRect(), ...$('lede-a').getClientRects()];
+  const left = Math.min(...boxes.map((b) => b.left)), right = Math.max(...boxes.map((b) => b.right));
+  const top = Math.min(...boxes.map((b) => b.top)), bottom = Math.max(...boxes.map((b) => b.bottom));
+
+  // 1. Start with the name and first sentence in the middle of the screen.
+  hero.style.transform = `translate(${innerWidth / 2 - (left + right) / 2}px, ${innerHeight / 2 - (top + bottom) / 2}px)`;
+  hero.getBoundingClientRect();
+  root.classList.add('show');
+  await wait(1700);
+  // 2. Slide up into place.
+  root.classList.add('lift');
+  hero.style.transform = '';
+  await wait(1000);
+  // 3. The rest of the intro and the menu.
+  root.classList.add('rest');
+  await wait(600);
+  // 4. The word board.
+  root.classList.add('board-in');
+  await wait(1300);
+  end();
+}
+const introDone = opening();
+
 /* ---------- Word game ---------- */
 
 const POINTS = { 3: 100, 4: 400, 5: 800, 6: 1400, 7: 1800 };
@@ -9,9 +45,10 @@ const BOT_WORDS = ['CONSIDERATE', 'REASONED', 'SEASONED', 'STEAMERS', 'TREASONS'
 const START_TEXT = $('status').textContent;
 
 const board = $('board');
-const tiles = [...BOARD].map((letter) => {
+const tiles = [...BOARD].map((letter, i) => {
   const tile = document.createElement('div');
   tile.className = 'tile';
+  tile.style.setProperty('--n', (i >> 2) + (i & 3)); // diagonal order for the opening wave
   tile.innerHTML = `<span>${letter}</span>`;
   $('tiles').append(tile);
   return tile;
@@ -156,7 +193,7 @@ $('play').addEventListener('click', async () => {
 });
 
 // Trace my name once when the page opens.
-wait(600).then(() => { if (run === 0) animate('MATT', 0); });
+introDone.then(() => wait(600)).then(() => { if (run === 0) animate('MATT', 0); });
 
 /* ---------- Project pictures ---------- */
 
@@ -202,7 +239,8 @@ if (!still && 'IntersectionObserver' in window) {
       const siblings = [...el.parentElement.children].filter((child) => child.matches(selector));
       el.style.setProperty('--i', selector === '#projects .project' ? 0 : siblings.indexOf(el));
       el.classList.add('reveal');
-      seen.observe(el);
+      // Wait for the opening sequence, so nothing below the board shows up before it.
+      introDone.then(() => seen.observe(el));
     });
   }
 }
