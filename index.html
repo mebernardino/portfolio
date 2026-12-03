@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script>
   // Set the theme before the first paint so the page doesn't flash.
   let saved = null;
@@ -52,11 +52,15 @@
     </div>
     <div class="panel">
       <dl class="scores">
+        <div><dt>Time</dt><dd id="time">1:20</dd></div>
         <div><dt>You</dt><dd id="you">0</dd></div>
         <div><dt>My bot</dt><dd id="bot">0</dd></div>
       </dl>
-      <p id="status" class="status" role="status">Drag across touching letters to spell a word.</p>
-      <button id="play" class="btn" type="button">Let my bot play</button>
+      <p id="status" class="status" role="status">Drag across touching letters to spell words. You get 80 seconds.</p>
+      <div class="buttons">
+        <button id="play" class="btn" type="button">Let my bot play</button>
+        <button id="fresh" class="btn ghost" type="button">New board</button>
+      </div>
       <p class="hand">yes, my name is in there</p>
     </div>
   </section>
@@ -200,7 +204,7 @@
 </main>
 <footer class="footer">Built by Matt in Urbana, IL</footer>
 
-<script src="words.js?v=2"></script>
-<script src="script.js?v=2"></script>
+<script src="words.js?v=3"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

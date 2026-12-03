@@ -44,11 +44,21 @@ const introDone = opening();
 /* ---------- Word game ---------- */
 
 const POINTS = { 3: 100, 4: 400, 5: 800, 6: 1400, 7: 1800 };
-// Pick one of the boards in words.js, then rotate or flip it one of 8 ways.
-// Turning the grid keeps every word on it, so the word list still applies.
-const pick = BOARDS[Math.floor(Math.random() * BOARDS.length)];
-const turn = Math.floor(Math.random() * 8);
-const BOARD = (() => {
+const ROUND_MS = 80 * 1000; // a Word Hunt round is 80 seconds
+const START_TEXT = $('status').textContent;
+
+let BOARD = '';
+let WORDS = new Set();
+let boardIndex = -1;
+
+// Pick one of the boards in words.js (never the same one twice in a row), then
+// rotate or flip it one of 8 ways. Turning the grid keeps every word on it.
+function dealBoard() {
+  let next;
+  do next = Math.floor(Math.random() * BOARDS.length); while (BOARDS.length > 1 && next === boardIndex);
+  boardIndex = next;
+  const pick = BOARDS[next];
+  const turn = Math.floor(Math.random() * 8);
   const cells = [];
   for (let i = 0; i < 16; i++) {
     let r = i >> 2, c = i & 3;
@@ -56,22 +66,22 @@ const BOARD = (() => {
     for (let k = 0; k < (turn & 3); k++) [r, c] = [c, 3 - r];
     cells[r * 4 + c] = pick.b[i];
   }
-  return cells.join('');
-})();
-const WORDS = new Set(pick.w.split(' '));
-// The bot shows off with the board's longest words.
-const BOT_WORDS = [...WORDS].sort((a, b) => b.length - a.length || Math.random() - 0.5).slice(0, 8);
-const START_TEXT = $('status').textContent;
+  BOARD = cells.join('');
+  WORDS = new Set(pick.w.split(' '));
+}
+dealBoard();
 
 const board = $('board');
-const tiles = [...BOARD].map((letter, i) => {
+const tiles = Array.from({ length: 16 }, (_, i) => {
   const tile = document.createElement('div');
   tile.className = 'tile';
-  tile.style.setProperty('--n', (i >> 2) + (i & 3)); // diagonal order for the opening wave
-  tile.innerHTML = `<span>${letter}</span>`;
+  tile.style.setProperty('--n', (i >> 2) + (i & 3)); // diagonal order for the tile wave
+  tile.innerHTML = '<span></span>';
   $('tiles').append(tile);
   return tile;
 });
+const showLetters = () => tiles.forEach((tile, i) => { tile.firstChild.textContent = BOARD[i]; });
+showLetters();
 
 const found = new Set();
 let path = [];
@@ -79,12 +89,45 @@ let dragging = false;
 let last = null;
 let typed = '';
 let run = 0; // goes up whenever something new takes over the board, which stops older animations
+let you = 0;
+let roundEnd = null; // when your round ends; null until you start playing
+let roundOver = false;
+let clock = 0;
 
 const touching = (a, b) =>
   a !== b && Math.abs((a >> 2) - (b >> 2)) <= 1 && Math.abs((a & 3) - (b & 3)) <= 1;
 const points = (word) => POINTS[word.length] || 2200;
 const spell = (p) => p.map((i) => BOARD[i]).join('');
 const say = (text) => { $('status').textContent = text; };
+const comma = (n) => n.toLocaleString('en-US');
+
+/* The timer starts on your first word and locks the board when it runs out. */
+
+function showTime() {
+  const left = roundEnd ? Math.max(0, roundEnd - Date.now()) : ROUND_MS;
+  const secs = Math.ceil(left / 1000);
+  $('time').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  $('time').classList.toggle('low', roundEnd !== null && left <= 10000);
+  if (roundEnd && left === 0 && !roundOver) endRound();
+}
+showTime();
+
+function startRound() {
+  if (roundEnd || roundOver) return;
+  roundEnd = Date.now() + ROUND_MS;
+  $('play').disabled = true; // the bot waits for its turn
+  clock = setInterval(showTime, 200);
+  showTime();
+}
+
+function endRound() {
+  clearInterval(clock);
+  roundOver = true;
+  dragging = false;
+  takeOver();
+  $('play').disabled = false;
+  say(`Time's up! ${comma(you)} points from ${found.size} word${found.size === 1 ? '' : 's'}. Now let my bot have a go.`);
+}
 
 function draw(p) {
   path = p;
@@ -105,11 +148,13 @@ function trace(word, p = []) {
 }
 
 function submit(word) {
+  if (roundOver) return;
   if (word.length < 3) say(START_TEXT);
   else if (found.has(word)) say(`You already found ${word}.`);
   else if (WORDS.has(word)) {
     found.add(word);
-    $('you').textContent = Number($('you').textContent) + points(word);
+    you += points(word);
+    $('you').textContent = comma(you);
     say(word === 'MATT' ? "MATT. That's me, hi! 400 points." : `${word}, ${points(word)} points.`);
   } else say(`${word} isn't on the list.`);
 }
@@ -119,6 +164,16 @@ function takeOver() {
   typed = '';
   $('play').textContent = 'Let my bot play';
   draw([]);
+}
+
+// Returns false (and says why) when the round is over.
+function readyToPlay() {
+  if (roundOver) {
+    say("Time's up. Press New board to play again.");
+    return false;
+  }
+  startRound();
+  return true;
 }
 
 function visit(x, y) {
@@ -147,6 +202,7 @@ function follow(event) {
 board.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button) return;
   takeOver();
+  if (!readyToPlay()) return;
   dragging = true;
   last = null;
   board.setPointerCapture(event.pointerId);
@@ -173,9 +229,10 @@ board.addEventListener('keydown', (event) => {
     return;
   } else return;
   event.preventDefault();
+  if (!typed) takeOver();
+  if (!readyToPlay()) return;
   const p = trace(next);
   if (!p) return say(`${next} can't be traced here.`);
-  if (!typed) takeOver();
   typed = next;
   draw(p);
   say(next || START_TEXT);
@@ -191,24 +248,51 @@ async function animate(word, id) {
   return id === run;
 }
 
+// The bot shows off with the board's longest words.
+const botWords = () => [...WORDS].sort((a, b) => b.length - a.length || Math.random() - 0.5).slice(0, 8);
+
 $('play').addEventListener('click', async () => {
   const stopping = $('play').textContent === 'Stop the bot';
   takeOver();
-  if (stopping) return say(START_TEXT);
+  if (stopping) return say(roundOver ? "Press New board to play again." : START_TEXT);
   const id = run;
+  const words = botWords();
   let total = 0;
   $('bot').textContent = 0;
   $('play').textContent = 'Stop the bot';
-  for (const word of BOT_WORDS) {
+  for (const word of words) {
     if (!(await animate(word, id))) return;
     total += points(word);
-    $('bot').textContent = total;
+    $('bot').textContent = comma(total);
     say(`${word}, ${points(word)} points.`);
-    await wait(350);
+    await wait(300);
     if (id !== run) return;
   }
   takeOver();
-  say(`${total.toLocaleString('en-US')} points. Your turn.`);
+  const tally = `My bot got ${comma(total)} points from ${words.length} words.`;
+  if (!roundOver) say(`${tally} Your turn.`);
+  else say(`${tally} ${you > total ? 'You win!' : you === total ? "It's a tie." : 'My bot wins.'}`);
+});
+
+$('fresh').addEventListener('click', () => {
+  takeOver();
+  clearInterval(clock);
+  roundEnd = null;
+  roundOver = false;
+  you = 0;
+  found.clear();
+  $('you').textContent = 0;
+  $('bot').textContent = 0;
+  $('play').disabled = false;
+  dealBoard();
+  showLetters();
+  showTime();
+  say(START_TEXT);
+  if (!still) { // deal the tiles in again
+    $('tiles').classList.remove('deal');
+    void $('tiles').offsetWidth;
+    $('tiles').classList.add('deal');
+  }
 });
 
 // Trace my name once when the page opens.
@@ -265,7 +349,12 @@ if (!still && 'IntersectionObserver' in window) {
 /* ---------- Theme and contact ---------- */
 
 const root = document.documentElement;
-const labelTheme = () => { $('theme').textContent = root.dataset.theme === 'dark' ? 'Lights on' : 'Lights off'; };
+const MOON = '<svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>';
+const SUN = '<svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+const labelTheme = () => {
+  const dark = root.dataset.theme === 'dark';
+  $('theme').innerHTML = `${dark ? SUN : MOON}<span>${dark ? 'Lights on' : 'Lights off'}</span>`;
+};
 labelTheme();
 $('theme').addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
