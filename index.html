@@ -113,26 +113,85 @@
 
   <section id="skills">
     <h2>Skills</h2>
-    <dl class="rows">
-      <div><dt>Languages</dt><dd>Python, Swift, TypeScript, JavaScript, Java, HTML, CSS</dd></div>
-      <div><dt>Data</dt><dd>NumPy, pandas, scikit-learn, Matplotlib, RDKit</dd></div>
-      <div><dt>Apps and web</dt><dd>SwiftUI, React, Vite, Firebase, Flask</dd></div>
-      <div><dt>Tools</dt><dd>Git, GitHub, Xcode, Jupyter</dd></div>
-    </dl>
+    <div class="columns skills-grid">
+      <div>
+        <h3>Languages</h3>
+        <ul>
+          <li><img class="skill-icon" src="images/skills/python.svg" width="18" height="18" alt="">Python</li>
+          <li><img class="skill-icon" src="images/skills/swift.svg" width="18" height="18" alt="">Swift</li>
+          <li><img class="skill-icon" src="images/skills/typescript.svg" width="18" height="18" alt="">TypeScript</li>
+          <li><img class="skill-icon" src="images/skills/javascript.svg" width="18" height="18" alt="">JavaScript</li>
+          <li><img class="skill-icon" src="images/skills/java.svg" width="18" height="18" alt="">Java</li>
+          <li><img class="skill-icon" src="images/skills/html5.svg" width="18" height="18" alt="">HTML</li>
+          <li><img class="skill-icon" src="images/skills/css3.svg" width="18" height="18" alt="">CSS</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Data</h3>
+        <ul>
+          <li><img class="skill-icon" src="images/skills/numpy.svg" width="18" height="18" alt="">NumPy</li>
+          <li><img class="skill-icon" src="images/skills/pandas.svg" width="18" height="18" alt="">pandas</li>
+          <li><img class="skill-icon" src="images/skills/scikitlearn.svg" width="18" height="18" alt="">scikit-learn</li>
+          <li><img class="skill-icon" src="images/skills/matplotlib.svg" width="18" height="18" alt="">Matplotlib</li>
+          <li><span class="badge" aria-hidden="true">R</span>RDKit</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Apps and web</h3>
+        <ul>
+          <li><span class="badge" aria-hidden="true">S</span>SwiftUI</li>
+          <li><img class="skill-icon" src="images/skills/react.svg" width="18" height="18" alt="">React</li>
+          <li><img class="skill-icon" src="images/skills/vitejs.svg" width="18" height="18" alt="">Vite</li>
+          <li><img class="skill-icon" src="images/skills/firebase.svg" width="18" height="18" alt="">Firebase</li>
+          <li><img class="skill-icon" src="images/skills/flask.svg" width="18" height="18" alt="">Flask</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <ul>
+          <li><img class="skill-icon" src="images/skills/git.svg" width="18" height="18" alt="">Git</li>
+          <li><img class="skill-icon" src="images/skills/github.svg" width="18" height="18" alt="">GitHub</li>
+          <li><img class="skill-icon" src="images/skills/xcode.svg" width="18" height="18" alt="">Xcode</li>
+          <li><img class="skill-icon" src="images/skills/jupyter.svg" width="18" height="18" alt="">Jupyter</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="contact">
     <h2>Contact me</h2>
-    <p>I'd be glad to hear about research, internships or projects. Email is the best way to reach me, and my resume has the full picture of my experience.</p>
-    <p class="email"><a href="mailto:mebernardino2008@gmail.com">mebernardino2008@gmail.com</a></p>
-    <p class="links">
-      <button id="copy" class="textbtn" type="button">Copy email</button>
-      <a href="BernardinoMatt_Resume.pdf">Resume (PDF)</a>
-      <a href="https://www.linkedin.com/in/matt-bernardino">LinkedIn</a>
-      <a href="https://github.com/mebernardino">GitHub</a>
-    </p>
+    <p>Reach out about research, internships or projects.</p>
+    <div class="columns">
+      <div>
+        <h3>Socials</h3>
+        <ul>
+          <li><a href="https://www.linkedin.com/in/matt-bernardino">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z"/></svg>
+            LinkedIn</a></li>
+          <li><a href="https://github.com/mebernardino">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.5v-1.8c-2.92.63-3.54-1.4-3.54-1.4-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.08-.64.08-.64 1.06.07 1.61 1.08 1.61 1.08.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.67-1.4-2.33-.27-4.78-1.17-4.78-5.18 0-1.15.41-2.08 1.08-2.82-.1-.26-.47-1.33.1-2.78 0 0 .88-.28 2.89 1.08a10 10 0 0 1 5.26 0c2-1.36 2.88-1.08 2.88-1.08.58 1.45.21 2.52.1 2.78.68.74 1.09 1.67 1.09 2.82 0 4.02-2.46 4.9-4.8 5.16.38.33.72.97.72 1.96v2.9c0 .28.19.61.73.5A10.5 10.5 0 0 0 12 1.5z"/></svg>
+            GitHub</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Emails</h3>
+        <ul>
+          <li><a href="mailto:mebernardino2008@gmail.com"><span class="badge" aria-hidden="true">P</span>mebernardino2008@gmail.com</a> <span class="tag">(Personal)</span></li>
+          <li><a href="mailto:mrbern@illinois.edu"><span class="badge academic" aria-hidden="true">A</span>mrbern@illinois.edu</a> <span class="tag">(Academic)</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Resume</h3>
+        <ul>
+          <li><a href="BernardinoMatt_Resume.pdf">
+            <svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            View resume</a> <span class="tag">(PDF)</span></li>
+        </ul>
+      </div>
+    </div>
   </section>
 </main>
+<footer class="footer">Built by Matt in Urbana, IL</footer>
 
 <script src="words.js"></script>
 <script src="script.js"></script>

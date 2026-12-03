@@ -174,14 +174,3 @@ $('theme').addEventListener('click', () => {
   try { localStorage.setItem('theme', root.dataset.theme); } catch {}
   labelTheme();
 });
-
-$('copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText('mebernardino2008@gmail.com');
-    $('copy').textContent = 'Copied';
-  } catch {
-    $('copy').textContent = "Couldn't copy";
-  }
-  await wait(1800);
-  $('copy').textContent = 'Copy email';
-});
