@@ -7,7 +7,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 async function opening() {
   const root = document.documentElement;
   if (!root.classList.contains('opening')) return;
-  const end = () => root.classList.remove('opening', 'show', 'lift', 'rest', 'board-in');
+  const end = () => root.classList.remove('opening', 'show', 'lift', 'rest', 'board-in', 'menu');
   if (scrollY > 40) return end(); // reloaded partway down the page
 
   // Measure after the fonts load, so the centered text doesn't jump when they arrive.
@@ -33,7 +33,10 @@ async function opening() {
   await wait(600);
   // 4. The word board.
   root.classList.add('board-in');
-  await wait(1300);
+  await wait(700);
+  // 5. The menu, just after the board.
+  root.classList.add('menu');
+  await wait(900);
   end();
 }
 const introDone = opening();
@@ -41,7 +44,23 @@ const introDone = opening();
 /* ---------- Word game ---------- */
 
 const POINTS = { 3: 100, 4: 400, 5: 800, 6: 1400, 7: 1800 };
-const BOT_WORDS = ['CONSIDERATE', 'REASONED', 'SEASONED', 'STEAMERS', 'TREASONS', 'CONSIDER', 'ITERATED', 'CODE'];
+// Pick one of the boards in words.js, then rotate or flip it one of 8 ways.
+// Turning the grid keeps every word on it, so the word list still applies.
+const pick = BOARDS[Math.floor(Math.random() * BOARDS.length)];
+const turn = Math.floor(Math.random() * 8);
+const BOARD = (() => {
+  const cells = [];
+  for (let i = 0; i < 16; i++) {
+    let r = i >> 2, c = i & 3;
+    if (turn & 4) c = 3 - c;
+    for (let k = 0; k < (turn & 3); k++) [r, c] = [c, 3 - r];
+    cells[r * 4 + c] = pick.b[i];
+  }
+  return cells.join('');
+})();
+const WORDS = new Set(pick.w.split(' '));
+// The bot shows off with the board's longest words.
+const BOT_WORDS = [...WORDS].sort((a, b) => b.length - a.length || Math.random() - 0.5).slice(0, 8);
 const START_TEXT = $('status').textContent;
 
 const board = $('board');
@@ -227,8 +246,6 @@ if (!still && 'IntersectionObserver' in window) {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       entry.target.classList.add('in');
-      // Once a card has settled, its logo goes back to the quick hover transition.
-      if (entry.target.matches('.project')) setTimeout(() => entry.target.classList.add('settled'), 1300);
       seen.unobserve(entry.target);
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
