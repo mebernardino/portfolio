@@ -20,6 +20,11 @@
     saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   // Play the opening sequence (name first, then the word board) unless motion is reduced.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('opening');
+  // Always start at the top on a load or reload, even if the last visit ended lower down
+  // or the address has a #section in it.
+  history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  addEventListener('load', () => scrollTo(0, 0));
 </script>
 </head>
 <body>
