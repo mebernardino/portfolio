@@ -190,6 +190,8 @@ if (!still && 'IntersectionObserver' in window) {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       entry.target.classList.add('in');
+      // Once a card has settled, its logo goes back to the quick hover transition.
+      if (entry.target.matches('.project')) setTimeout(() => entry.target.classList.add('settled'), 1300);
       seen.unobserve(entry.target);
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });

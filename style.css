@@ -74,15 +74,22 @@ nav a { text-decoration: none; padding: .5rem 0; }
 .panel .hand { margin-top: 1.25rem; transform: rotate(-2deg); transform-origin: left; }
 
 /* Projects */
-.project { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+.project { position: relative; isolation: isolate; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2rem; align-items: start; }
 .project + .project { margin-top: 3rem; }
 .project p { margin-top: .5rem; }
 .project .tech { color: var(--soft); font-size: .9375rem; margin-bottom: .5rem; }
 .project .kicker { margin: 0 0 .25rem; color: var(--pen); font-size: .875rem; font-weight: 500; }
 .project .note-private { color: var(--soft); font-size: .9375rem; }
-.logo { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 1px 2px rgb(19 41 75 / .12), 0 6px 18px rgb(19 41 75 / .12); transform: rotate(-2.5deg); transition: transform .2s; }
+.logo { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 1px 2px rgb(19 41 75 / .12), 0 6px 18px rgb(19 41 75 / .12); transform: rotate(-2.5deg); transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s; }
 .project:nth-of-type(even) .logo { transform: rotate(2deg); }
-.project:hover .logo { transform: none; }
+/* Hover: a soft panel behind the card, the logo straightens and lifts, the title turns orange */
+.project::before { content: ''; position: absolute; inset: -1rem; z-index: -1; border-radius: 20px; background: var(--paper); opacity: 0; transform: scale(.97); transition: opacity .3s, transform .35s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+.project h3 { transition: color .2s; }
+@media (hover: hover) {
+  .project:hover::before, .project:focus-within::before { opacity: 1; transform: none; }
+  .project:hover .logo, .project:focus-within .logo { transform: scale(1.05); box-shadow: 0 2px 4px rgb(19 41 75 / .14), 0 14px 30px rgb(19 41 75 / .22); }
+  .project:hover h3, .project:focus-within h3 { color: var(--pen); }
+}
 .bits #bits rect { fill: #e6eefb; }
 .bits #bits rect:nth-child(5n) { fill: #ff6a3d; }
 
@@ -109,7 +116,7 @@ nav a { text-decoration: none; padding: .5rem 0; }
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--trace); transform: scaleX(0); transform-origin: left; z-index: 3; pointer-events: none; }
 .reveal { opacity: 0; transform: translateY(1.5rem); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
 .reveal.in { opacity: 1; transform: none; }
-.project.reveal .logo { transition: transform .8s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 90ms + 120ms); }
+.project.reveal:not(.settled) .logo { transition: transform .8s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 90ms + 120ms); }
 .project.reveal:not(.in) .logo { transform: rotate(-12deg) scale(.85); }
 
 @media (max-width: 620px) {
